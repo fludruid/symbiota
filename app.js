@@ -66,35 +66,45 @@
   }
 
   function classify(p) {
-    const [[p1, s1], [p2, s2]] = topTwo(p);
-    if (s1 < 0.35) return { kind: "GEN", label: "GENERALIST", pair: null };
+    const scores = nicheScores(p).sort((a, b) => b[1] - a[1]);
+    const [p1, s1] = scores[0];
+    const [p2, s2] = scores[1];
+    const [p3, s3] = scores[2];
+    const [, s4]   = scores[3];
+    if (s1 < 0.35) return { kind: "GEN", label: "GENERALIST", pair: null, chimera: false };
     if (s2 >= 0.45 && s2 >= s1 * 0.72) {
-      const i1 = NICHE_ORDER.indexOf(p1);
-      const i2 = NICHE_ORDER.indexOf(p2);
-      const pair = i1 <= i2 ? `${p1}+${p2}` : `${p2}+${p1}`;
-      return { kind: "HYB", label: `HYBRID (${pair})`, pair };
+      const sortN = (arr) => arr.sort((a, b) => NICHE_ORDER.indexOf(a) - NICHE_ORDER.indexOf(b));
+      if (s3 >= 0.36 && s3 >= s1 * 0.52) {
+        const tri = sortN([p1, p2, p3]);
+        const extra = s4 >= 0.36 && s4 >= s1 * 0.52 ? "+" : "";
+        const tag = `${tri.join("+")}${extra}`;
+        return { kind: "HYB", label: `▲ CHIMERA (${tag})`, pair: tag, chimera: true };
+      }
+      const pair = sortN([p1, p2]).join("+");
+      return { kind: "HYB", label: `HYBRID (${pair})`, pair, chimera: false };
     }
-    return { kind: p1, label: NICHE_NAME[p1], pair: null };
+    return { kind: p1, label: NICHE_NAME[p1], pair: null, chimera: false };
   }
 
-  // Exact `Physiology::cost()` from crates/petri/src/sim.rs
+  // Rebalanced `Physiology::cost()` & grazing from crates/petri/src/sim.rs
   function physCost(p) {
     const single =
       0.18 * p.siphon * p.siphon +
-      0.06 * p.lytic * p.lytic +
+      0.09 * p.lytic * p.lytic +
       0.04 * p.shell * p.shell +
       0.03 * p.pulse * p.pulse +
       0.03 * p.shed * p.shed +
-      0.03 * p.clutch * p.clutch -
+      0.08 * p.clutch * p.clutch -
       0.14 * p.rigidity * p.rigidity;
     const load = p.siphon + p.lytic + p.shell + p.rigidity + p.pulse + p.shed + p.clutch;
     const poly = 0.32 * Math.pow(Math.max(0, load - 1.10), 2);
+    const conflict = 0.24 * p.rigidity * p.clutch;
     return {
       load,
       single,
-      poly,
-      mult: Math.max(0.80, 1 + single + poly),
-      graze: clamp(1 - p.siphon / 0.85, 0, 1) * (1 - 0.08 * p.shell) * (1 + 0.20 * p.clutch),
+      poly: poly + conflict,
+      mult: Math.max(0.80, 1 + single + poly + conflict),
+      graze: clamp(1 - p.siphon / 0.85, 0, 1) * (1 - 0.08 * p.shell) * (1 - 0.28 * p.rigidity) * (1 - 0.08 * p.lytic),
       lifeMult: clamp(3.4 - 2.3 * p.siphon, 1.10, 3.4),
       massMult: 1 + 2.2 * p.rigidity,
     };
@@ -209,6 +219,19 @@
       const op = (0.48 + 0.48 * k).toFixed(2);
       out += `<line x1="${(cx - a).toFixed(1)}" y1="${cy}" x2="${(cx + a).toFixed(1)}" y2="${cy}" stroke="${COPPER}" stroke-opacity="${op}" stroke-width="1.8"/>`;
       out += `<line x1="${cx}" y1="${(cy - a).toFixed(1)}" x2="${cx}" y2="${(cy + a).toFixed(1)}" stroke="${COPPER}" stroke-opacity="${op}" stroke-width="1.8"/>`;
+    }
+    // 9. Tri-hybrid / quad+ Chimera 3-vertex outer triad mark
+    if (cls.chimera) {
+      const tr = r + (opts.compact ? 4.5 : 7.5);
+      const pts = [0, 1, 2].map(k => {
+        const ang = heading + (k * Math.PI * 2) / 3;
+        return [cx + Math.cos(ang) * tr, cy + Math.sin(ang) * tr];
+      });
+      const poly = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      out += `<polygon points="${poly}" fill="none" stroke="${COPPER}" stroke-opacity="0.72" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+      for (const [x, y] of pts) {
+        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${opts.compact ? 1.8 : 2.6}" fill="${COPPER}"/>`;
+      }
     }
 
     svg.innerHTML = out;
@@ -589,13 +612,18 @@
         ctx.stroke();
       }
 
-      // Faint topographic nutrient isoline
+      // Drifting topographic nutrient oasis isolines
       ctx.save();
       ctx.setLineDash([4, 6]);
-      ctx.strokeStyle = "rgba(220,214,202,0.10)";
-      ctx.beginPath();
-      ctx.arc(cx, cy, R * 0.62, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(220,214,202,0.11)";
+      for (let k = 0; k < 3; k++) {
+        const ang = time * (0.09 + 0.03 * k) + k * 2.09;
+        const ox = cx + Math.cos(ang) * R * 0.34;
+        const oy = cy + Math.sin(ang * 0.85) * R * 0.34;
+        ctx.beginPath();
+        ctx.arc(ox, oy, R * (0.24 + 0.04 * Math.sin(time * 0.4 + k)), 0, Math.PI * 2);
+        ctx.stroke();
+      }
       ctx.restore();
 
       const px = (c) => [cx + c.x * R, cy + c.y * R];
@@ -744,6 +772,16 @@
           ctx.lineTo(x - hx * (rr + 5), y - hy * (rr + 5));
           ctx.stroke();
         }
+        // Tri-hybrid Chimera triad vertices
+        if (classify(c.phys).chimera) {
+          ctx.fillStyle = COPPER;
+          for (let k = 0; k < 3; k++) {
+            const ta = c.heading + (k * Math.PI * 2) / 3;
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(ta) * (rr + 3.2), y + Math.sin(ta) * (rr + 3.2), 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
 
       ctx.restore();
@@ -755,19 +793,23 @@
       const living = cells.filter(c => !c.vesicle);
       const hybMap = new Map();
       let hybCount = 0;
+      let triCount = 0;
       for (const c of living) {
         const cls = classify(c.phys);
         if (cls.kind === "HYB" && cls.pair) {
           hybCount++;
+          if (cls.chimera) triCount++;
           hybMap.set(cls.pair, (hybMap.get(cls.pair) || 0) + 1);
         }
       }
-      readout.textContent = `N ${String(living.length).padStart(2, "0")} · HYB ${String(hybCount).padStart(2, "0")} · XBR ${String(totalCrosses).padStart(2, "0")}`;
+      const triTag = triCount > 0 ? ` · ▲${triCount}` : "";
+      readout.textContent = `N ${String(living.length).padStart(2, "0")} · HYB ${String(hybCount).padStart(2, "0")}${triTag} · XBR ${String(totalCrosses).padStart(2, "0")}`;
       const ranked = [...hybMap.entries()].sort((a, b) => b[1] - a[1]);
       if (ranked.length > 0) {
         const [pair, cnt] = ranked[0];
         const pct = Math.round((cnt / hybCount) * 100);
-        topHybridEl.textContent = `TOP HYBRID: ${pair} (${cnt} · ${pct}%)`;
+        const mark = pair.split("+").length >= 3 ? "▲ " : "";
+        topHybridEl.textContent = `TOP HYBRID: ${mark}${pair} (${cnt} · ${pct}%)`;
       } else {
         topHybridEl.textContent = "TOP HYBRID: —";
       }
@@ -793,9 +835,23 @@
     const pills = document.getElementById("pattern-pills");
     if (!svg || !pills) return;
 
+    const EVOLVED_WEB = [
+      [ 0.5,  0.8, -0.1, -0.1,  0.4, -0.1,  0.0, -0.7],
+      [-0.6,  0.4,  0.8, -0.1, -0.2,  0.5, -0.1, -0.2],
+      [-0.1, -0.9,  0.5, -0.8, -0.1, -0.1,  0.3, -0.1],
+      [-0.2, -0.1, -0.8,  0.6,  0.8, -0.1, -0.1,  0.4],
+      [ 0.4, -0.5,  0.5, -0.8,  0.5,  0.8, -0.4, -0.1],
+      [-0.1,  0.3, -0.1, -0.1, -0.8,  0.5,  0.8, -0.1],
+      [-0.1,  0.0,  0.3, -0.1, -0.1, -0.8,  0.7,  0.8],
+      [ 0.0, -0.1, -0.1,  0.3, -0.1, -0.1, -0.8,  0.6],
+    ];
     const PATTERNS = {
+      evolved: {
+        desc: "Live-evolved cis-regulatory food web (captured at t=240s on Food Web Rewire): each physiology niche maintains its own distinct row — PLS flipped against SPR (-0.8), DET abandoned chasing ABY (0.0), and PAR locks onto JET (+0.8) while fleeing ANC (-0.4).",
+        rule: (a, b) => EVOLVED_WEB[a][b],
+      },
       chain: {
-        desc: "Cyclic pursuit: each chemistry slot chases the next (+0.85) and flees the previous (-0.75), generating travelling spirals and predator-prey waves.",
+        desc: "Cyclic pursuit: each niche chases the next (+0.85) and flees the previous (-0.75), generating travelling spirals and predator-prey waves.",
         rule: (a, b) => a === b ? 0.65 : ((a + 1) % 8 === b ? 0.85 : ((b + 1) % 8 === a ? -0.75 : 0)),
       },
       sort: {
@@ -845,9 +901,9 @@
         const col = k % 3 === 0 ? BONE : (k % 3 === 1 ? SLATE : COPPER);
         out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${col}"/>`;
         out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7.5" fill="none" stroke="rgba(220,214,202,0.4)" stroke-width="1"/>`;
-        const lx = cx + ((x - cx) / R) * (R + 22);
-        const ly = cy + ((y - cy) / R) * (R + 22) + 4;
-        out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="${BONE}" fill-opacity="0.78">${k + 1}</text>`;
+        const lx = cx + ((x - cx) / R) * (R + 23);
+        const ly = cy + ((y - cy) / R) * (R + 23) + 3.5;
+        out += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="${BONE}" fill-opacity="0.82">${NICHE_ORDER[k]}</text>`;
       });
       svg.innerHTML = out;
       desc.textContent = pat.desc;
@@ -860,7 +916,7 @@
         drawWheel(btn.dataset.pattern);
       });
     });
-    drawWheel("chain");
+    drawWheel("evolved");
   }
 
   // =========================================================================
@@ -875,6 +931,7 @@
     const current = { ...SEEDS.find(s => s.id === "par+aby").phys };
     const extraPresets = [
       ...SEEDS,
+      { id: "aby+pls+det", label: "▲ aby+pls+det", hybrid: true, phys: { siphon: 0, lytic: 0.64, shell: 0, rigidity: 0, pulse: 0.56, shed: 0, polarity: 0.2, clutch: 0.52 } },
       { id: "anc+det", label: "anc+det", hybrid: true, phys: { siphon: 0, lytic: 0, shell: 0, rigidity: 0.72, pulse: 0, shed: 0, polarity: 0.2, clutch: 0.74 } },
       { id: "super",   label: "super-cell (all 1.0)", phys: { siphon: 1, lytic: 1, shell: 1, rigidity: 1, pulse: 1, shed: 1, polarity: 0.5, clutch: 1 } },
     ];
@@ -943,6 +1000,8 @@
       const verdict = document.getElementById("insp-verdict");
       if (m.mult > 2.2) {
         verdict.innerHTML = `<strong>Polymath overload (${m.mult.toFixed(2)}&times; upkeep):</strong> Total trait load ${m.load.toFixed(2)} triggers a steep convex penalty (+${m.poly.toFixed(2)}). Selection immediately culls bloated super-cells.`;
+      } else if (cls.chimera) {
+        verdict.innerHTML = `<strong>Tri-hybrid chimera (&blacktriangle; ${cls.pair}):</strong> Expresses three distinct niches simultaneously with the outer 3-vertex Copper triad mark at ${m.mult.toFixed(2)}&times; upkeep (+${m.poly.toFixed(2)} tax). Rare, high-maintenance apex recombinants.`;
       } else if (cls.kind === "HYB") {
         verdict.innerHTML = `<strong>Viable dual-hybrid (${cls.pair}):</strong> Expresses both organelles simultaneously at ${m.mult.toFixed(2)}&times; upkeep (polymath tax +${m.poly.toFixed(2)}). Survives whenever the trait synergy outperforms pure specialists.`;
       } else if (cls.kind === "GEN") {
@@ -994,7 +1053,7 @@
         const svgId = `f1-svg-${k}`;
         card.innerHTML = `
           <svg id="${svgId}" viewBox="0 0 100 100" width="76" height="76"></svg>
-          <div class="f1-tag">${cls.pair ? `HYB ${cls.pair}` : cls.kind}</div>
+          <div class="f1-tag">${cls.pair ? `${cls.chimera ? "▲ " : "HYB "}${cls.pair}` : cls.kind}</div>
           <div class="f1-meta">${cost.mult.toFixed(2)}&times; BURN · ${Math.round(cost.graze * 100)}% GRZ</div>
         `;
         strip.appendChild(card);
