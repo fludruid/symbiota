@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYMBIOTA — Force-Topology Atlas &amp; Emergent Cell Ecology</title>
+  <meta name="description" content="Symbiota — a custom Rust + wgpu artificial-life instrument with continuous 8-axis cell physiology, decoupled 8×8 social chemistry, friendly-contact crossbreeding, and the three-ink Force-Topology Atlas." />
+  <meta name="theme-color" content="#12161c" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312161c'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23dcd6ca' stroke-opacity='.28' stroke-width='2'/%3E%3Ccircle cx='24' cy='28' r='6' fill='none' stroke='%23ce6e46' stroke-width='2.5'/%3E%3Ccircle cx='40' cy='36' r='7' fill='none' stroke='%23759eb8' stroke-width='2.5'/%3E%3Cpath d='M29 31 L34 34' stroke='%23dcd6ca' stroke-width='1.8'/%3E%3C/svg%3E" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://fludruid.github.io/symbiota/" />
+  <meta property="og:title" content="SYMBIOTA — Force-Topology Atlas &amp; Emergent Cell Ecology" />
+  <meta property="og:description" content="Continuous 8-axis emergent physiology, decoupled 8×8 social chemistry, friendly-contact crossbreeding, and real-time WGSL tissue shaders in Rust + wgpu." />
+  <meta property="og:image" content="https://fludruid.github.io/symbiota/plates/plate-fta.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SYMBIOTA — Force-Topology Atlas &amp; Emergent Cell Ecology" />
+  <meta name="twitter:description" content="Continuous 8-axis emergent physiology, decoupled 8×8 social chemistry, friendly-contact crossbreeding, and live WGSL shaders in Rust + wgpu." />
+  <meta name="twitter:image" content="https://fludruid.github.io/symbiota/plates/plate-fta.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Persistent Top Instrument Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>SYMBIOTA</span>
+      </a>
+      <nav class="nav-links" aria-label="Plates">
+        <a href="#laws">01 Laws</a>
+        <a href="#physiology">02 Physiology</a>
+        <a href="#crossbreeding">03 Crossbreeding</a>
+        <a href="#atlas">04 Atlas</a>
+        <a href="#medium">05 Medium</a>
+        <a href="#lab">06 Field Guide</a>
+      </nav>
+      <div class="nav-meta">
+        <span>THREE-INK FTA</span>
+        <span class="ink-dots" title="Terracotta Copper · Oxidized Slate · Archival Bone">
+          <span class="ink-dot copper"></span>
+          <span class="ink-dot slate"></span>
+          <span class="ink-dot bone"></span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============================================================ HERO -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="hero-kicker">ARTIFICIAL LIFE INSTRUMENT · RUST + WGPU + WGSL</div>
+          <h1 class="hero-title">Local laws,<br /><em>emergent</em> colonies.</h1>
+          <p class="hero-copy">
+            <strong>Symbiota</strong> (built on the custom Rust + WGSL Petri engine) is a deterministic soft-body cellular ecosystem.
+            Every cell obeys universal metabolic and physical laws over an <strong>8-axis continuous physiology genome</strong>,
+            interacts through a decoupled <strong>8&times;8 social chemistry matrix</strong>, and crossbreeds across friendly contact —
+            rendered simultaneously as a three-ink <strong>Force-Topology Atlas</strong> and twelve live GPU tissue shaders.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#physiology">Explore Physiology Lab</a>
+            <a class="btn" href="#atlas">Inspect Atlas Plates</a>
+            <a class="btn" href="#lab">CLI &amp; Controls</a>
+          </div>
+          <div class="spec-strip">
+            <div class="spec-item">
+              <div class="spec-k">Simulation</div>
+              <div class="spec-v">Rust CPU 60Hz</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Physiology</div>
+              <div class="spec-v">8 Continuous Axes</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Shaders</div>
+              <div class="spec-v">12 Hot-Reload WGSL</div>
+            </div>
+            <div class="spec-item">
+              <div class="spec-k">Contours</div>
+              <div class="spec-v">7 Surface Solvers</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Force-Topology Atlas Dish -->
+        <div class="dish-stage">
+          <div class="dish-header">
+            <span>FORCE-TOPOLOGY ATLAS · LIVE BROWSER PORT</span>
+            <span class="dish-key">
+              <span><i class="swatch-line copper"></i>STRUT</span>
+              <span><i class="swatch-line slate"></i>COHESION</span>
+              <span><i class="swatch-line bone"></i>BRIDGE</span>
+            </span>
+          </div>
+          <div class="dish-canvas-wrap">
+            <canvas id="hero-dish" aria-label="Interactive Force-Topology Atlas dish simulation"></canvas>
+          </div>
+          <div class="dish-controls">
+            <div class="dish-toolbar">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn sm active" id="mode-pipette" type="button">Pipette (Click)</button>
+                <button class="btn sm" id="mode-stir" type="button">Stir (Drag)</button>
+                <button class="btn sm" id="dish-clean" type="button">Clean Dish</button>
+                <button class="btn sm" id="dish-reset" type="button">Reseed</button>
+              </div>
+              <span class="mono" id="dish-readout" style="font-size:10.5px;color:var(--slate);">N 00 · HYB 00 · XBR 00</span>
+            </div>
+            <div class="seed-pills" id="hero-seeds" aria-label="Pipette seed selection"></div>
+            <div class="dish-hint">
+              <span>Click inside the circular dish to pipette 3 seeds of the active physiology.</span>
+              <span id="hero-top-hybrid" style="color:var(--copper);">TOP HYBRID: —</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PLATE 01 -->
+    <section class="plate" id="laws">
+      <div class="wrap">
+        <div class="plate-head">
+          <div>
+            <p class="eyebrow">PLATE 01 · ARCHITECTURE OF MOTION</p>
+            <h2>Decoupled Chemistry &amp; Universal Laws</h2>
+            <p class="lead">
+              No cell carries a hard-coded behavioural enum in the solver. Every colony forms from two orthogonal layers:
+              an editable <strong>8&times;8 social chemistry matrix</strong> controlling attraction, repulsion, and chase/flee,
+              and <strong>universal physical laws</strong> reading each cell's continuous physiology vector.
+            </p>
+          </div>
+          <div class="plate-sub">SOLVER: CRATES/PETRI/SRC/SIM.RS<br />64&times;64 DIFFUSIVE NUTRIENT FIELD</div>
+        </div>
+
+        <div class="laws-grid">
+          <div>
+            <div class="law-card">
+              <div class="law-card-head">
+                <h3>1. Perimeter Grazing vs. Area Upkeep</h3>
+                <span class="law-tag">METABOLISM</span>
+              </div>
+              <p>
+                Cells draw nutrients through their perimeter (scaling linearly with radius <em>r</em>) from a diffusing
+                64&times;64 food grid while burning mass proportional to area (<em>r&sup2;</em>), crowding pressure, and age.
+                Small buds grow fastest; overgrown giants burn faster unless fed.
+              </p>
+              <div class="equation">dA/dt = gain(&prop; r &middot; eat_mult) &minus; upkeep &middot; (1 + phys.cost) &middot; r&sup2; &middot; old &plus; flow</div>
+            </div>
+
+            <div class="law-card">
+              <div class="law-card-head">
+                <h3>2. Ostwald Ripening &amp; Asymmetric Predation</h3>
+                <span class="law-tag">MASS EXCHANGE</span>
+              </div>
+              <p>
+                Where cells of the same chemistry slot overlap, Laplace curvature pressure drains smaller droplets into larger
+                neighbours — fusing crowded colonies into larger organs during famine. Across slots, asymmetric rule affinity
+                (<em>r<sub>ab</sub> &minus; r<sub>ba</sub></em>) drives physical pursuit and predatory draining.
+              </p>
+              <div class="equation">flow<sub>same</sub> &prop; &minus;ripening &middot; depth &middot; (1/r<sub>a</sub> &minus; 1/r<sub>b</sub>) &middot; hunger&sup2;</div>
+            </div>
+
+            <div class="law-card">
+              <div class="law-card-head">
+                <h3>3. Obligate Membrane Leak &amp; Universal Senescence</h3>
+                <span class="law-tag">MORTALITY</span>
+              </div>
+              <p>
+                Every cell tracks monotonic <code>lifetime</code> (never reset by division). Permeable siphoning cells
+                cannot subsist on free dish food, carry a host-starvation clock with a <code>6&middot;GONE&sup2;</code> burn floor
+                that breaks the <em>r</em>-vs-<em>r&sup2;</em> immortal-speck asymptote, and senesce cleanly even when surrounded by hosts.
+              </p>
+              <div class="equation copper">max_life = lifespan &middot; clamp(3.4 &minus; 2.3 &middot; siphon, 1.1, 3.4)</div>
+            </div>
+          </div>
+
+          <!-- Interactive Rule Chord Wheel -->
+          <div class="frame-box chord-panel">
+            <div class="chord-panel-head">
+              <div>
+                <div class="law-tag" style="margin-bottom:4px;">SOCIAL CHEMISTRY LAYER</div>
+                <h3>Rule Chord Wheel (8&times;8)</h3>
+              </div>
+              <span class="mono" style="font-size:10.5px;color:var(--dim);">SLOTS 1–8</span>
+            </div>
+            <div class="seed-pills" id="pattern-pills" style="margin-bottom:14px;">
+              <button class="pill active" data-pattern="chain" type="button">Chain</button>
+              <button class="pill" data-pattern="sort" type="button">Sort</button>
+              <button class="pill" data-pattern="shell" type="button">Shell</button>
+              <button class="pill" data-pattern="pairs" type="button">Pairs</button>
+            </div>
+            <div class="chord-svg-wrap">
+              <svg id="chord-svg" viewBox="0 0 320 320" aria-label="Rule Chord Wheel diagram"></svg>
+            </div>
+            <p class="chord-desc" id="chord-desc"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PLATE 02 -->
+    <section class="plate" id="physiology">
+      <div class="wrap">
+        <div class="plate-head">
+          <div>
+            <p class="eyebrow">PLATE 02 · CONTINUOUS GENOME</p>
+            <h2>8-Axis Physiology &amp; Convex Trade-Offs</h2>
+            <p class="lead">
+              Every specialised role emerges from eight continuous, heritable floats in <code>[0, 1]</code>.
+              Drag any axis below to watch the live organelle renderer blend glyphs and compute the exact metabolic
+              <strong>polymath penalty</strong> from <code>Physiology::cost()</code>.
+            </p>
+          </div>
+          <div class="plate-sub">ZERO ROLE-NAME BRANCHES<br />LIVE ORGANELLE CLASSIFIER</div>
+        </div>
+
+        <div class="seed-pills" id="genome-presets" style="margin-bottom:22px;"></div>
+
+        <div class="genome-grid">
+          <div class="frame-box slider-panel" id="genome-sliders"></div>
+
+          <div class="frame-box specimen-inspector">
+            <div class="inspector-top">
+              <div>
+                <div class="law-tag">OBSERVED PHENOTYPE</div>
+                <div class="mono" style="font-size:11px;color:var(--dim);margin-top:2px;">PURE INSTRUMENT CLASSIFIER</div>
+              </div>
+              <span class="phenotype-badge" id="insp-phenotype">GENERALIST</span>
+            </div>
+
+            <div class="organelle-stage">
+              <svg id="organelle-svg" viewBox="0 0 220 220" width="210" height="210" aria-label="Blended cell organelle schematic"></svg>
+            </div>
+
+            <div class="metrics-list">
+              <div class="metric-row">
+                <span class="metric-label">Dish Grazing</span>
+                <div class="metric-bar"><div class="metric-fill" id="m-graze"></div></div>
+                <span class="metric-val" id="v-graze">100%</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Trait Load &Sigma;</span>
+                <div class="metric-bar"><div class="metric-fill" id="m-load"></div></div>
+                <span class="metric-val" id="v-load">0.00</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Total Upkeep</span>
+                <div class="metric-bar"><div class="metric-fill" id="m-cost"></div></div>
+                <span class="metric-val" id="v-cost">1.00&times;</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Lifespan Mult</span>
+                <div class="metric-bar"><div class="metric-fill" id="m-life"></div></div>
+                <span class="metric-val" id="v-life">3.40&times;</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Inertial Mass</span>
+                <div class="metric-bar"><div class="metric-fill" id="m-mass"></div></div>
+                <span class="metric-val" id="v-mass">1.00&times;</span>
+              </div>
+            </div>
+
+            <div class="verdict-box" id="insp-verdict"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PLATE 03 -->
+    <section class="plate" id="crossbreeding">
+      <div class="wrap">
+        <div class="plate-head">
+          <div>
+            <p class="eyebrow">PLATE 03 · EVOLUTIONARY TRAJECTORY</p>
+            <h2>Friendly-Contact Crossbreeding (XBR)</h2>
+            <p class="lead">
+              When a cell divides while touching a mutually non-hostile neighbour (<code>r<sub>ab</sub> &ge; 0 &amp;&amp; r<sub>ba</sub> &ge; 0</code>),
+              it recombines every physiology axis via Mendelian/blended crossover while preserving its mother's social-chemistry slot.
+              Selection immediately filters every F1 brood through the convex polymath tax.
+            </p>
+          </div>
+          <div class="plate-sub">OUTBREEDING VIGOR SCORING<br />EXACT CROSSOVER SIMULATOR</div>
+        </div>
+
+        <div class="cross-grid">
+          <div class="frame-box cross-lab">
+            <div class="parents-row">
+              <div class="parent-box">
+                <label for="parent-a">Parent A (Mother)</label>
+                <select id="parent-a" class="fta-select"></select>
+                <svg id="parent-a-svg" viewBox="0 0 120 120" width="96" height="96" style="margin-top:10px;"></svg>
+              </div>
+              <div class="cross-plus">&times;</div>
+              <div class="parent-box">
+                <label for="parent-b">Parent B (Friendly Mate)</label>
+                <select id="parent-b" class="fta-select"></select>
+                <svg id="parent-b-svg" viewBox="0 0 120 120" width="96" height="96" style="margin-top:10px;"></svg>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <button class="btn primary" id="roll-cross" type="button">Crossbreed F1 Brood (XBR)</button>
+              <span class="mono" style="font-size:11px;color:var(--dim);">30% P<sub>A</sub> &middot; 30% P<sub>B</sub> &middot; 40% BLEND &middot; LINKED SHED+POL</span>
+            </div>
+
+            <div class="f1-strip" id="f1-strip"></div>
+          </div>
+
+          <div class="frame-box matchup-box">
+            <div class="law-tag" style="margin-bottom:6px;">EMERGENT CASE STUDY · PIPETTE SEED</div>
+            <h3>The PAR+ABY Hyperparasite</h3>
+            <p style="font-size:0.92rem;color:var(--muted);margin:10px 0 0;">
+              When a permeable <strong>Parasite</strong> (<code>siphon 0.72</code>) crossbreeds with a cytolytic
+              <strong>Antibody</strong> (<code>lytic 0.72</code>), the resulting F1 hybrid wears both the dashed siphon rim
+              and Y-shaped receptor glyph — creating a dramatic, self-limiting apex niche:
+            </p>
+            <table class="matchup-table">
+              <thead>
+                <tr>
+                  <th>Opponent</th>
+                  <th>Physical Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Normal Hosts</td>
+                  <td>Siphons mass at 72% strength while its lytic coat spares intact membranes.</td>
+                </tr>
+                <tr>
+                  <td>Pure Parasites</td>
+                  <td>Hunts and ruptures them — lytic enzymes shred open siphon pores while blocking return drain.</td>
+                </tr>
+                <tr>
+                  <td>Dormant Spores</td>
+                  <td>Pierces 72% of cyst armour and cracks dormant cysts open.</td>
+                </tr>
+                <tr>
+                  <td>Pure Antibodies</td>
+                  <td><strong>Countered.</strong> Pure Antibody's stronger lytic enzymes (0.88) rupture the hybrid's own open pores.</td>
+                </tr>
+                <tr>
+                  <td>Empty Medium</td>
+                  <td>Barely grazes dish food (~15%); starves cleanly without non-parasitic hosts and ages out rapidly.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PLATE 04 -->
+    <section class="plate" id="atlas">
+      <div class="wrap">
+        <div class="plate-head">
+          <div>
+            <p class="eyebrow">PLATE 04 · THE INSTRUMENT</p>
+            <h2>Force-Topology Atlas &amp; Pinned Marginalia</h2>
+            <p class="lead">
+              Built as an original alternative to generic neon radar HUDs, the Force-Topology Atlas reads the live physics solver
+              in three restrained architectural inks — flanked by live <strong>PHENOTYPES</strong> counts on the upper-left,
+              a canonical <strong>HYBRIDS</strong> dominance leaderboard on the upper-right, and real-time pinned event callouts
+              that never strobe or evict early.
+            </p>
+          </div>
+          <div class="plate-sub">PRESS B TO TOGGLE<br />ATLAS &harr; RETICLE</div>
+        </div>
+
+        <div class="plate-viewer">
+          <div class="viewer-bar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn sm active" data-bp-plate="plates/plate-fta.png" data-bp-cap="FORCE-TOPOLOGY ATLAS · t=48s · 92 cells · 10 active phenotypes · 8 hybrid pairs ranked (ABY+ANC 45%, ABY+DET 36%)" type="button">Force-Topology Atlas</button>
+              <button class="btn sm" data-bp-plate="plates/plate-reticle.png" data-bp-cap="CLASSIC RETICLE · Same exact t=48s colony with compass bearings, specimen IDs, sector pulses, and blended organelles" type="button">Classic Reticle</button>
+            </div>
+            <span class="mono" style="font-size:10.5px;color:var(--dim);">CLICK PLATE TO INSPECT FULL RESOLUTION</span>
+          </div>
+          <div class="viewer-img-wrap" data-lightbox>
+            <img id="bp-img" src="plates/plate-fta.png" alt="Force-Topology Atlas blueprint view rendered from Petri" />
+          </div>
+          <div class="viewer-caption">
+            <span id="bp-cap">FORCE-TOPOLOGY ATLAS · t=48s · 92 cells · 10 active phenotypes · 8 hybrid pairs ranked (ABY+ANC 45%, ABY+DET 36%)</span>
+            <span style="color:var(--slate);">1600&times;1200 NATIVE CAPTURE</span>
+          </div>
+        </div>
+
+        <!-- Event Abbreviation Decoder -->
+        <div class="events-grid">
+          <div class="event-card">
+            <span class="event-code bone">XBR 0012+0034&gt;0089</span>
+            <p><strong>Crossbreed</strong> — friendly neighbours <code>0012</code> and <code>0034</code> recombined physiology into daughter <code>0089</code>, joined briefly by a conjugation bridge.</p>
+          </div>
+          <div class="event-card">
+            <span class="event-code copper">POP 0012 X6</span>
+            <p><strong>Multiple-Fission Rupture</strong> — a high-<code>clutch</code> cell bloated past critical tension and burst into 6 radially scattering daughters plus spilled food.</p>
+          </div>
+          <div class="event-card">
+            <span class="event-code bone">MUT 0012 / MUT A&gt;B</span>
+            <p><strong>Mutation</strong> — either an in-place somatic jump (<code>MUT 0012</code>) or a mutated division into a shifted physiology/chemistry lineage.</p>
+          </div>
+          <div class="event-card">
+            <span class="event-code slate">DIV 0012&gt;0045</span>
+            <p><strong>Binary Division</strong> — mother <code>0012</code> budded daughter <code>0045</code> inside its membrane, transferring owed mass smoothly over 1.4s.</p>
+          </div>
+          <div class="event-card">
+            <span class="event-code slate">MRG 0012&gt;0045</span>
+            <p><strong>Merge / Consumed</strong> — cell <code>0012</code> drained into <code>0045</code> via Ostwald ripening, predatory chase, siphon, or cytolytic rupture.</p>
+          </div>
+          <div class="event-card">
+            <span class="event-code copper">LYS 0012</span>
+            <p><strong>Lyse (Cell Death)</strong> — cell <code>0012</code> shrank past <code>GONE</code> from host starvation, biological senescence, or a Cut stroke, returning mass to the medium.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PLATE 05 -->
+    <section class="plate" id="medium">
+      <div class="wrap">
+        <div class="plate-head">
+          <div>
+            <p class="eyebrow">PLATE 05 · LIVING MEDIUM</p>
+            <h2>12 Live WGSL Shaders &amp; 7 Surface Solvers</h2>
+            <p class="lead">
+              The exact same live physics buffer drives twelve hot-reloading WGSL pigment, glass, porcelain, and print shaders
+              — with optional toggleable edge glow, swappable 8-slot palette order, and seven selectable CPU/GPU contour
+              extraction algorithms.
+            </p>
+          </div>
+          <div class="plate-sub">HOT-RELOADING PETRI.WGSL<br />60 FPS DETERMINISTIC</div>
+        </div>
+
+        <div class="plate-viewer">
+          <div class="viewer-bar">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn sm active" data-med-plate="plates/plate-split-watercolour.png" data-med-cap="SPLIT VIEW · Force-Topology Atlas paired live with simplified crisp Watercolour wash (Reference palette)" type="button">Split · Watercolour</button>
+              <button class="btn sm" data-med-plate="plates/plate-kintsugi.png" data-med-cap="KINTSUGI · Glazed ceramic cells joined by molten gold seams along inter-cell frontiers" type="button">Kintsugi</button>
+              <button class="btn sm" data-med-plate="plates/plate-marble.png" data-med-cap="MARBLE · Combed ebru pigment veins on cotton rag paper (Ukiyo palette · Shell rules)" type="button">Marble</button>
+              <button class="btn sm" data-med-plate="plates/plate-riso.png" data-med-cap="RISOGRAPH · Multi-ink halftone dot screen driven by live species boundaries (Ember palette · Chain rules)" type="button">Risograph</button>
+            </div>
+            <span class="mono" style="font-size:10.5px;color:var(--dim);">NATIVE HEADLESS PNG CAPTURES</span>
+          </div>
+          <div class="viewer-img-wrap" data-lightbox>
+            <img id="med-img" src="plates/plate-split-watercolour.png" alt="Petri WGSL tissue shader specimen render" />
+          </div>
+          <div class="viewer-caption">
+            <span id="med-cap">SPLIT VIEW · Force-Topology Atlas paired live with simplified crisp Watercolour wash (Reference palette)</span>
+            <span style="color:var(--copper);">ASSETS/PETRI/PETRI.WGSL</span>
+          </div>
+        </div>
+
+        <div class="catalogue-grid">
+          <div class="frame-box" style="padding:22px 24px;">
+            <div class="law-tag">12 HOT-RELOADING WGSL THEMES (T)</div>
+            <div class="chip-grid">
+              <div class="chip-item"><strong>Watercolour</strong><span>Crisp true-tone wet wash with organic pigment edge and optional bleed</span></div>
+              <div class="chip-item"><strong>Kintsugi</strong><span>Porcelain glaze lobes fractured and repaired with molten gold seams</span></div>
+              <div class="chip-item"><strong>Marble</strong><span>Combed marbled-paper veins flowing across cotton ground</span></div>
+              <div class="chip-item"><strong>Risograph</strong><span>Angled halftone print screen with overprint ink separation</span></div>
+              <div class="chip-item"><strong>Paper</strong><span>Matte cut-paper collage layers on warm archival stock</span></div>
+              <div class="chip-item"><strong>Ink</strong><span>High-contrast sumi-ink silhouette study on stark light ground</span></div>
+              <div class="chip-item"><strong>Glass</strong><span>Backlit stained-glass panes with leaded dark mullions</span></div>
+              <div class="chip-item"><strong>Oil</strong><span>Heavy impasto brushwork with directional sheen</span></div>
+              <div class="chip-item"><strong>Slide</strong><span>Backlit brightfield microscope glass specimen slide</span></div>
+              <div class="chip-item"><strong>Cyanotype</strong><span>Prussian-blue architectural blueprint sun-print</span></div>
+              <div class="chip-item"><strong>Thermal</strong><span>False-colour metabolic heat camera mapped to growth rate</span></div>
+              <div class="chip-item"><strong>Neon</strong><span>Luminous darkroom fluorescence with crisp membrane rims</span></div>
+            </div>
+          </div>
+
+          <div class="frame-box" style="padding:22px 24px;">
+            <div class="law-tag">7 SURFACE EXTRACTION ALGORITHMS</div>
+            <div class="chip-grid">
+              <div class="chip-item"><strong>Smooth (GPU)</strong><span>Analytic signed-distance metaball field evaluated per pixel at 60fps</span></div>
+              <div class="chip-item"><strong>Marching Squares</strong><span>Classic isocontour edge extraction across a configurable grid</span></div>
+              <div class="chip-item"><strong>Surface Nets</strong><span>Dual vertex relaxation producing smooth low-aliasing polygon loops</span></div>
+              <div class="chip-item"><strong>Dual Contouring</strong><span>Gradient-guided sharp feature extraction inside each active cell</span></div>
+              <div class="chip-item"><strong>Marching Triangles</strong><span>Simplicial mesh triangulation with adaptive boundary smoothness</span></div>
+              <div class="chip-item"><strong>Spline</strong><span>Smooth cubic spline contours triangulated with interior holes</span></div>
+              <div class="chip-item"><strong>Multi-Material</strong><span>Explicit species frontiers with crisp triple-junction markers</span></div>
+              <div class="chip-item"><strong>Isobands</strong><span>Topographic multi-level density bands across living tissue</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ PLATE 06 -->
+    <section class="plate" id="lab">
+      <div class="wrap">
+        <div class="plate-head">
+          <div>
+            <p class="eyebrow">PLATE 06 · FIELD GUIDE</p>
+            <h2>Wet-Lab Instruments, Presets &amp; CLI</h2>
+            <p class="lead">
+              Every simulation dial, rule matrix cell, palette slot order, and visual toggle saves into clean TOML presets.
+              Wipe the dish to zero cells with <code>E</code>, pipette exact starting seeds with <code>D</code>, or run deterministic
+              headless renders and evolutionary surveys from the command line.
+            </p>
+          </div>
+          <div class="plate-sub">52 UNIT &amp; SURVEY TESTS<br />ZERO GAME ENGINES</div>
+        </div>
+
+        <div class="keys-grid">
+          <div class="key-card">
+            <span class="kbd">D</span>
+            <div>
+              <h4>Cursor Pipette</h4>
+              <p>Drop 1–6 cells of any starting physiology (including <code>par+aby</code>) at the cursor. Hold <code>Shift</code> for a single cell; choose <code>auto</code> or chemistry slot <code>1–8</code>.</p>
+            </div>
+          </div>
+          <div class="key-card">
+            <span class="kbd">E</span>
+            <div>
+              <h4>Clean Dish</h4>
+              <p>Empties all cells, refills nutrient medium to 100%, clears events/history, and arms the Pipette for controlled experiments.</p>
+            </div>
+          </div>
+          <div class="key-card">
+            <span class="kbd">S / G</span>
+            <div>
+              <h4>Stir &amp; Grab</h4>
+              <p>Push local cells aside or latch onto a tissue cluster and drag the clinging organism across the dish.</p>
+            </div>
+          </div>
+          <div class="key-card">
+            <span class="kbd">W / K</span>
+            <div>
+              <h4>Well &amp; Cut</h4>
+              <p>Hold a growing gravity well (<code>Shift</code> pushes away), or slice across living tissue and watch the wound heal.</p>
+            </div>
+          </div>
+          <div class="key-card">
+            <span class="kbd">B / T</span>
+            <div>
+              <h4>Atlas &amp; Themes</h4>
+              <p>Toggle Force-Topology Atlas vs. Reticle (<code>B</code>), cycle 12 WGSL themes (<code>T</code>), 12 palettes (<code>P</code>), or Split/Blueprint/Tissue (<code>Tab</code>).</p>
+            </div>
+          </div>
+          <div class="key-card">
+            <span class="kbd">F8</span>
+            <div>
+              <h4>60fps Capture</h4>
+              <p>Record clean live video straight from the swapchain, or roll new ecological laws with <code>X</code> / <code>N</code> and undo with <code>Z</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="frame-box" style="padding:22px 24px;">
+            <div class="law-tag">11 SHIPPED ECOLOGICAL PRESETS</div>
+            <p style="font-size:0.9rem;color:var(--muted);margin:10px 0 0;">
+              Every shipped preset is continuously regression-tested over 150 seconds of dish time to guarantee stable multi-species coexistence.
+            </p>
+            <div class="presets-strip">
+              <span class="preset-chip">Reference</span>
+              <span class="preset-chip">Kintsugi</span>
+              <span class="preset-chip">Flock</span>
+              <span class="preset-chip">Rings</span>
+              <span class="preset-chip">Swarm</span>
+              <span class="preset-chip">Plankton</span>
+              <span class="preset-chip">Sprawl</span>
+              <span class="preset-chip">Lace</span>
+              <span class="preset-chip">Slab</span>
+              <span class="preset-chip">Pearl</span>
+              <span class="preset-chip">Bloom</span>
+            </div>
+            <p style="font-size:0.84rem;color:var(--dim);margin:16px 0 0;">
+              Saving a preset persists all 30+ <code>Life</code> parameters, the full <code>rules</code> matrix, and all <code>Look</code> settings to <code>assets/petri/presets/&lt;name&gt;.toml</code>.
+            </p>
+          </div>
+
+          <div class="frame-box" style="padding:22px 24px;">
+            <div class="law-tag">COMMAND-LINE &amp; HEADLESS PIPELINE</div>
+            <pre class="cli-block"><span class="cli-comment"># Launch interactive 60fps window</span>
+petri.exe
+
+<span class="cli-comment"># Render a high-res Force-Topology Atlas plate</span>
+petri.exe <span class="cli-flag">--headless --out</span> atlas.png <span class="cli-flag">--settle</span> 48 \
+          <span class="cli-flag">--blueprint</span> atlas <span class="cli-flag">--layout</span> both <span class="cli-flag">--theme</span> watercolour
+
+<span class="cli-comment"># Inject a PAR+ABY hyperparasite seed &amp; record 60fps MP4</span>
+petri.exe <span class="cli-flag">--headless --record</span> run.mp4 <span class="cli-flag">--seconds</span> 20 \
+          <span class="cli-flag">--behavior</span> par+aby <span class="cli-flag">--rule-pattern</span> chain</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="colophon">
+    <div class="wrap colophon-inner">
+      <span>SYMBIOTA &middot; PETRI ENGINE &middot; RUST + WGPU + WGSL</span>
+      <span>THREE-INK FORCE-TOPOLOGY ATLAS MONOGRAPH</span>
+    </div>
+  </footer>
+
+  <!-- Full-resolution Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full resolution specimen plate">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
